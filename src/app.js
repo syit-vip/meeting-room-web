@@ -18,13 +18,22 @@ const elements = {
   organizer: document.querySelector("#organizer"),
   scheduleDate: document.querySelector("#schedule-date"),
   reservationList: document.querySelector("#reservation-list"),
-  toast: document.querySelector("#toast")
+  toast: document.querySelector("#toast"),
+  cancelModal: document.querySelector("#cancel-modal"),
+  cancelModalTopic: document.querySelector("#cancel-modal-title-value"),
+  cancelModalRoom: document.querySelector("#cancel-modal-room"),
+  cancelModalTime: document.querySelector("#cancel-modal-time"),
+  cancelModalConfirm: document.querySelector("#cancel-modal-confirm"),
+  cancelModalDismiss: document.querySelector("#cancel-modal-dismiss")
 };
 
 const state = {
   rooms: [],
+  reservations: [],
   selectedRoomId: null,
-  toastTimer: null
+  toastTimer: null,
+  pendingCancelId: null,
+  cancelling: false
 };
 
 function localDateString(date = new Date()) {
@@ -170,10 +179,75 @@ function renderReservations(reservations) {
         <h3>${escapeHtml(reservation.title)}</h3>
         <p>${escapeHtml(reservation.roomName)} · ${escapeHtml(reservation.organizer)}</p>
       </div>
-      <span class="reservation-state">已确认</span>
+      <div class="reservation-side">
+        <span class="reservation-state">已确认</span>
+        <button class="cancel-button" type="button" data-testid="cancel-${escapeHtml(reservation.id)}" data-reservation-id="${escapeHtml(reservation.id)}" aria-label="取消预约：${escapeHtml(reservation.title)}">取消预约</button>
+      </div>
     </article>
   `).join("");
+
+  elements.reservationList.querySelectorAll(".cancel-button").forEach((button) => {
+    button.addEventListener("click", () => openCancelModal(button.dataset.reservationId));
+  });
 }
+
+function openCancelModal(reservationId) {
+  const reservation = state.reservations.find((candidate) => candidate.id === reservationId);
+  if (!reservation || state.cancelling) return;
+
+  state.pendingCancelId = reservationId;
+  elements.cancelModalTopic.textContent = reservation.title;
+  elements.cancelModalRoom.textContent = reservation.roomName;
+  elements.cancelModalTime.textContent = `${reservation.startTime}–${reservation.endTime}`;
+  elements.cancelModalConfirm.disabled = false;
+  elements.cancelModalConfirm.textContent = "确认取消";
+  elements.cancelModal.hidden = false;
+  elements.cancelModalDismiss.focus();
+}
+
+function closeCancelModal() {
+  if (state.cancelling) return;
+  elements.cancelModal.hidden = true;
+  state.pendingCancelId = null;
+}
+
+async function cancelReservation() {
+  const reservationId = state.pendingCancelId;
+  if (!reservationId || state.cancelling) return;
+
+  state.cancelling = true;
+  const rowButton = elements.reservationList.querySelector(`.cancel-button[data-reservation-id="${reservationId}"]`);
+  if (rowButton) rowButton.disabled = true;
+  elements.cancelModalConfirm.disabled = true;
+  elements.cancelModalConfirm.textContent = "正在取消…";
+
+  try {
+    await api(`/api/reservations/${encodeURIComponent(reservationId)}`, {
+      method: "DELETE"
+    });
+    elements.cancelModal.hidden = true;
+    state.pendingCancelId = null;
+    showToast("预约已取消，该时段已释放");
+    await loadDashboard();
+  } catch (error) {
+    elements.cancelModal.hidden = true;
+    state.pendingCancelId = null;
+    showToast(error.message, "error");
+    if (rowButton) rowButton.disabled = false;
+  } finally {
+    state.cancelling = false;
+    elements.cancelModalConfirm.textContent = "确认取消";
+  }
+}
+
+elements.cancelModalConfirm.addEventListener("click", cancelReservation);
+elements.cancelModalDismiss.addEventListener("click", closeCancelModal);
+elements.cancelModal.addEventListener("click", (event) => {
+  if (event.target === elements.cancelModal) closeCancelModal();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !elements.cancelModal.hidden) closeCancelModal();
+});
 
 async function loadDashboard() {
   const date = elements.bookingDate.value;
@@ -193,6 +267,7 @@ async function loadDashboard() {
       api(`/api/reservations?date=${encodeURIComponent(date)}`)
     ]);
     state.rooms = roomsBody.rooms;
+    state.reservations = reservationsBody.reservations;
     const available = state.rooms.filter((room) => room.available).length;
     elements.availableCount.textContent = String(available);
     elements.slotSummary.textContent = `${formatLongDate(date)} · ${startTime}–${endTime} · ${available} 间可用`;

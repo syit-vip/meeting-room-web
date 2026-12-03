@@ -632,6 +632,116 @@ button:disabled {
   font-weight: 800;
 }
 
+.reservation-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.cancel-button {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 125, 97, 0.5);
+  border-radius: 10px;
+  color: var(--coral-dark);
+  background: rgba(255, 125, 97, 0.08);
+  font-size: 0.8rem;
+  font-weight: 750;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.cancel-button:hover:not(:disabled) {
+  color: var(--white);
+  border-color: var(--coral-dark);
+  background: var(--coral-dark);
+}
+
+.cancel-button:disabled {
+  opacity: 0.42;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(23, 33, 33, 0.42);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(460px, 100%);
+  padding: 30px;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 24px 70px rgba(23, 33, 33, 0.3);
+}
+
+.modal-card h2 {
+  margin: 0;
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.modal-description {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.modal-details {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0;
+}
+
+.modal-detail {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8faf9;
+}
+
+.modal-detail dt {
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.modal-detail dd {
+  margin: 4px 0 0;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.modal-actions .button {
+  width: 100%;
+}
+
+.modal-dismiss {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--white);
+}
+
+@media (max-width: 760px) {
+  .modal-actions { grid-template-columns: 1fr; }
+}
+
 .empty-schedule,
 .empty-state {
   padding: 42px 24px;
@@ -726,8 +836,9 @@ footer {
   .room-grid { grid-template-columns: 1fr; }
   .main-column, .booking-panel, .schedule { padding: 20px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
-  .reservation-row { grid-template-columns: 60px 20px 1fr; }
-  .reservation-state { display: none; }
+  .reservation-row { grid-template-columns: 60px 20px 1fr auto; }
+  .reservation-side .reservation-state { display: none; }
+  .reservation-side { align-items: flex-start; }
   footer { flex-direction: column; justify-content: center; gap: 8px; }
 }
 
