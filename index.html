@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="简单、清晰的会议室预约应用">
     <title>Roomly · 会议室预约</title>
-    <link rel="stylesheet" href="/assets/styles.css">
+    <link rel="stylesheet" href="./assets/styles.css">
   </head>
   <body>
     <div class="app-shell">
@@ -135,6 +135,32 @@
     </div>
 
     <div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/assets/app.js"></script>
+
+    <div class="modal-backdrop" id="cancel-modal" data-testid="cancel-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title" hidden>
+      <div class="modal-card">
+        <p class="section-kicker">CANCEL BOOKING</p>
+        <h2 id="cancel-modal-title">确认取消这场预约吗？</h2>
+        <p class="modal-description">取消后该会议室和时段会立即释放，其他同事可以重新预约。</p>
+        <dl class="modal-details">
+          <div class="modal-detail">
+            <dt>会议主题</dt>
+            <dd id="cancel-modal-title-value" data-testid="cancel-topic"></dd>
+          </div>
+          <div class="modal-detail">
+            <dt>会议室</dt>
+            <dd id="cancel-modal-room" data-testid="cancel-room"></dd>
+          </div>
+          <div class="modal-detail">
+            <dt>时段</dt>
+            <dd id="cancel-modal-time" data-testid="cancel-time"></dd>
+          </div>
+        </dl>
+        <div class="modal-actions">
+          <button class="button button-dark modal-confirm" id="cancel-modal-confirm" data-testid="confirm-cancel" type="button">确认取消</button>
+          <button class="button modal-dismiss" id="cancel-modal-dismiss" data-testid="dismiss-cancel" type="button">返回</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./assets/app.js"></script>
   </body>
 </html>
